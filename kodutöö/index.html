@@ -1,0 +1,195 @@
+
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maleandmestiku analüsaator (malemeta.txt)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Maleandmestiku andmeuurija</h1>
+        <p>Vali vanuserühm, avang ja mängutase (mitmikvalik). Iga väärtuse järel on näha <b>muude filtritega sobiv hulk / üldarv kogu failis</b> (N = 12 724).</p>
+      </div>
+      <div class="presets">
+        <button class="preset-btn" data-preset="amateur">Harrastajad (n=3410)</button>
+        <button class="preset-btn" data-preset="all3">Kõik täiskirjed (n=3634)</button>
+        <button class="preset-btn" data-preset="older">Vanemad harrastajad (27+)</button>
+        <button class="preset-btn" data-preset="young">Noored (kuni 26 a)</button>
+        <button class="preset-btn" data-preset="c-level">Meistriklass (C)</button>
+        <button class="preset-btn" data-preset="full12724">Kogu fail (N=12 724)</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="count-legend">
+        Arvude tähendus väärtuse järel: <strong>arvestatud</strong> (muude filtritega sobiv) <strong>/ üldse</strong> (kogu failis 12 724)
+      </div>
+
+      <div class="filter-group">
+        <div class="fg-head"><span class="fg-title">Valim, detailsus ja animatsioon</span></div>
+        <div class="scope-toggle">
+          <label class="check-row">
+            <input type="checkbox" id="chk-l2" />
+            <span>Ainult harrastajad (välista <code>cGMArhiiv</code>, suurmeistrid ja treenerid)</span>
+          </label>
+          <div class="seg-switch">
+            <button type="button" class="seg-btn active" data-level-mode="grouped">Koondtasemed (A, B, C)</button>
+            <button type="button" class="seg-btn" data-level-mode="raw">Kõik 9 taset (A1–C2)</button>
+          </div>
+          <label class="check-row" style="justify-content:space-between; margin-top:4px;">
+            <span>Jooniste ülemineku kiirus</span>
+            <select id="anim-speed" style="border:1px solid var(--border);border-radius:6px;padding:3px 6px;font-size:12px;background:#fff;">
+              <option value="900" selected>Aeglane (0,9 s)</option>
+              <option value="1600">Väga aeglane (1,6 s)</option>
+              <option value="350">Kiire (0,35 s)</option>
+              <option value="0">Ilma animatsioonita</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="fg-head">
+          <span class="fg-title">Vanus</span>
+          <div class="fg-actions">
+            <button type="button" class="mini-btn" data-action="age-all">Vali täidetud</button>
+            <button type="button" class="mini-btn" data-action="age-none">Tühjenda</button>
+          </div>
+        </div>
+        <div class="pill-list" id="pills-age"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="fg-head">
+          <span class="fg-title">Mängutase</span>
+          <div class="fg-actions">
+            <button type="button" class="mini-btn" data-action="kt-all">Vali täidetud</button>
+            <button type="button" class="mini-btn" data-action="kt-none">Tühjenda</button>
+          </div>
+        </div>
+        <div class="pill-list" id="pills-kt"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="fg-head">
+          <span class="fg-title">Avang</span>
+          <div class="fg-actions">
+            <button type="button" class="mini-btn" data-action="tt-all">Vali täidetud</button>
+            <button type="button" class="mini-btn" data-action="tt-none">Tühjenda</button>
+          </div>
+        </div>
+        <div class="pill-list" id="pills-tt"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="alert-banner hidden" id="simpson-alert">
+        <div id="simpson-msg"></div>
+        <button type="button" class="alert-action" id="btn-switch-l2">Lülitu harrastajatele</button>
+      </div>
+
+      <section class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Valitud partiisid</div><div class="kpi-value" id="kpi-n">–</div><div class="kpi-sub" id="kpi-n-sub">–</div></div>
+        <div class="kpi-card"><div class="kpi-label">Mängutaseme profiil</div><div class="kpi-value" id="kpi-kt">–</div><div class="kpi-sub" id="kpi-kt-sub">–</div></div>
+        <div class="kpi-card"><div class="kpi-label">Domineeriv avang</div><div class="kpi-value" id="kpi-top">–</div><div class="kpi-sub" id="kpi-top-sub">–</div></div>
+        <div class="kpi-card"><div class="kpi-label">Tugevaim seos (Craméri V)</div><div class="kpi-value" id="kpi-v">–</div><div class="kpi-sub" id="kpi-v-sub">–</div></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Statistilised seosed valitud alamhulgal</h2>
+            <p class="card-sub">Pearsoni χ², tõepära suhe G², Craméri V, Theili määramatuse kordaja, Spearmani ρ ja informatsiooniteoreetiline jaotus.</p>
+          </div>
+        </div>
+        <div class="stat-cards" id="stat-boxes"></div>
+        <div class="info-strip" id="info-strip"></div>
+      </section>
+
+      <section class="grid-3">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">Vanuse jaotus</h3><p class="card-sub">Punktiir = oodatav tase baasvalimis</p></div></div><div class="chart-wrap" id="chart-dist-age"></div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">Mängutaseme jaotus</h3><p class="card-sub">Punktiir = oodatav tase baasvalimis</p></div></div><div class="chart-wrap" id="chart-dist-kt"></div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">Avangute jaotus</h3><p class="card-sub">Punktiir = oodatav tase baasvalimis</p></div></div><div class="chart-wrap" id="chart-dist-tt"></div></div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div><h3 class="card-title">Avang × Mängutase (100% jaotus)</h3><p class="card-sub">Protsentuaalne tasemekoostis igas avangus</p></div>
+            <div class="tabs">
+              <button type="button" class="tab-btn active" data-sort-tt="c_share">C-taseme järgi</button>
+              <button type="button" class="tab-btn" data-sort-tt="count">Mahu järgi</button>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-tk-stacked"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h3 class="card-title">Vanus × Mängutase trend</h3><p class="card-sub">Tasemete osakaalud ja keskmine tasemeindeks (1=A..3=C)</p></div></div>
+          <div class="chart-wrap" id="chart-vk-trend"></div>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div><h3 class="card-title">Standardiseeritud jääkide soojuskaart (adj_z)</h3><p class="card-sub">Punane = oodatust sagedam, sinine = harvem</p></div>
+            <div class="tabs">
+              <button type="button" class="tab-btn active" data-hm="tk">Avang × Tase</button>
+              <button type="button" class="tab-btn" data-hm="vt">Avang × Vanus</button>
+              <button type="button" class="tab-btn" data-hm="vk">Vanus × Tase</button>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-heatmap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h3 class="card-title">2D Vastavusanalüüs (Avang × Mängutase)</h3><p class="card-sub">Sarnased avangud ja tasemed paiknevad kaardil lähestikku</p></div></div>
+          <div class="chart-wrap" id="chart-ca"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><h3 class="card-title">Valitud partiide taustatunnused</h3><p class="card-sub">Ajaliigi, mängukoha ja abivahendite kasutuse profiil</p></div></div>
+        <div class="extra-grid">
+          <div class="chart-wrap" id="extra-emakeel"></div>
+          <div class="chart-wrap" id="extra-haridus"></div>
+          <div class="chart-wrap" id="extra-abivahendid"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h3 class="card-title">Interaktiivne risttabel</h3><p class="card-sub">Täpsed sagedused, protsendid ja Habermani jäägid</p></div>
+          <div class="tabs">
+            <button type="button" class="tab-btn active" data-tab="vk">Vanus × Tase</button>
+            <button type="button" class="tab-btn" data-tab="tk">Avang × Tase</button>
+            <button type="button" class="tab-btn" data-tab="vt">Avang × Vanus</button>
+            <button type="button" class="tab-btn" data-tab="kt9">Vanus × 9 taset</button>
+            <button type="button" class="tab-btn" data-tab="extra">Ajaliik × Tase</button>
+          </div>
+          <div class="tabs">
+            <button type="button" class="tab-btn active" data-metric="count">Arv (n)</button>
+            <button type="button" class="tab-btn" data-metric="row_pct">Rea-%</button>
+            <button type="button" class="tab-btn" data-metric="col_pct">Veeru-%</button>
+            <button type="button" class="tab-btn" data-metric="resid">Jääk adj_z</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="tooltip" id="chart-tooltip"></div>
+
+    <script src="data.js"></script>
+  <script src="stats.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
